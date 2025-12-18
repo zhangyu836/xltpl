@@ -115,5 +115,36 @@ class BookMixin(object):
     def render_book(self, payloads):
         return self.render_sheets(payloads)
 
+    def render_and_save(self, payloads, fname, dual_output=False, highlight_color=None, highlight_suffix="_highlight", log_path=None):
+        """
+        1) 通常版を書き出す
+        2) dual_output=True の場合、テンプレートを再ロードしてハイライト版も出力
+        fname: 通常版の出力パス
+        highlight_suffix: None で無効、文字列なら `stem + suffix + ext` で生成
+        log_path: CSVログファイルのパス（書き込んだセル一覧）
+        戻り値 (normal_path, highlight_path or None)
+        """
+        self.render_sheets(payloads)
+        self.save(fname)
+        highlight_path = None
+        if dual_output:
+            from pathlib import Path
+            base = Path(fname)
+            if highlight_suffix is None:
+                highlight_path = base
+            else:
+                highlight_path = base.with_name(f"{base.stem}{highlight_suffix}{base.suffix}")
+            # 新しいインスタンスでハイライト描画
+            highlight_writer = self.__class__(
+                str(getattr(self, "template_path", fname)),
+                debug=getattr(self, "debug", False),
+                highlight=True,
+                highlight_color=highlight_color,
+                log_path=log_path,
+            )
+            highlight_writer.render_sheets(payloads)
+            highlight_writer.save(str(highlight_path))
+        return fname, highlight_path
+
     def save(self, fname):
         pass

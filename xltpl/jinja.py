@@ -22,7 +22,7 @@ class Env(Environment):
         Environment.handle_exception(self, *args, **kwargs)
 
     def get_debug_info(self, line):
-        p = re.compile("'(\d*,\d*[,\d]*)'")
+        p = re.compile(r"'(\d*,\d*[,\d]*)'")
         m = p.findall(line)
         debug_info = None
         if len(m) > 0:

@@ -1,0 +1,31 @@
+[project]
+name = "xltpl"
+version = "0.20"
+description = "A python module to generate xls/x files from a xls/x template"
+readme = "README_EN.md"
+requires-python = ">=3.8"
+dependencies = [
+    "xlrd>=1.2.0",
+    "xlwt>=1.3.0",
+    "openpyxl>=3.1.0",
+    "jinja2",
+    "six",
+    "tomli",
+]
+authors = [
+    {name = "Zhang Yu", email = "zhangyu836@gmail.com"}
+]
+license = {file = "LICENSE"}
+keywords = ["Excel", "xls", "xlsx", "spreadsheet", "workbook", "template"]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=7",
+]
+
+[project.scripts]
+xltpl = "xltpl.cli:main"
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"

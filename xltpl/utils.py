@@ -20,8 +20,8 @@ AFTERCELL = 'aftercell'
 RANGE = 'range'
 BEFORERANGE = 'beforerange'
 AFTERRANGE = 'afterrange'
-COORD = '[a-z]{1,3}\d+'
-RANGETAG = '%s *%s *(%s:%s\S*?) *%s' % (RANGE, VARIABLE_START_STRING, COORD, COORD, VARIABLE_END_STRING)
+COORD = r'[a-z]{1,3}\d+'
+RANGETAG = r'%s *%s *(%s:%s\S*?) *%s' % (RANGE, VARIABLE_START_STRING, COORD, COORD, VARIABLE_END_STRING)
 CELLTAG = '%s *%s *(%s) *%s' % (CELL, VARIABLE_START_STRING, COORD, VARIABLE_END_STRING)
 CELLSEPERATORS = [BEFOREROW, BEFORECELL, AFTERCELL]
 CELLSPLITTER = '(%s)' % '|'.join(CELLSEPERATORS)
@@ -108,9 +108,9 @@ def img_test(txt):
     return bool(rv)
 
 
-FIXTEST = '({(?:___\d+___)?(?:{|%).+?(?:}|%)(?:___\d+___)?})'
-RUNSPLIT = '(___\d+___)'
-RUNSPLIT2 = '___(\d+)___'
+FIXTEST = r'({(?:___\d+___)?(?:{|%).+?(?:}|%)(?:___\d+___)?})'
+RUNSPLIT = r'(___\d+___)'
+RUNSPLIT2 = r'___(\d+)___'
 
 #need a better way to handle this
 def fix_test(txt):

@@ -1,0 +1,155 @@
+Metadata-Version: 2.4
+Name: xltpl
+Version: 0.20
+Summary: A python module to generate xls/x files from a xls/x template
+Home-page: https://github.com/zhangyu836/xltpl
+Author: Zhang Yu
+Author-email: Zhang Yu <zhangyu836@gmail.com>
+License: MIT License
+        
+        Copyright (c) 2020 Zhang Yu
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.
+Keywords: Excel,xls,xlsx,spreadsheet,workbook,template
+Platform: Any platform 
+Requires-Python: >=3.8
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Requires-Dist: xlrd>=1.2.0
+Requires-Dist: xlwt>=1.3.0
+Requires-Dist: openpyxl>=3.1.0
+Requires-Dist: jinja2
+Requires-Dist: six
+Requires-Dist: tomli
+Provides-Extra: test
+Requires-Dist: pytest>=7; extra == "test"
+Dynamic: author
+Dynamic: home-page
+Dynamic: license-file
+Dynamic: platform
+
+
+# xltpl
+A python module to generate xls/x files from a xls/x template. [中文](README.md) | [日本語](README_JA.md)
+
+## How it works
+
+When xltpl reads a xls/x file, it creates a tree for each worksheet.  
+And, each tree is translated to a jinja2 template with custom tags.  
+When the template is rendered, jinja2 extensions of cumtom tags call corresponding tree nodes to write the xls/x file.
+
+## How to install
+
+```shell
+pip install xltpl
+```
+
+### Develop & test with uv
+
+```shell
+uv venv
+uv pip install -e .[test]
+uv run pytest
+```
+
+### CLI (template + TOML)
+
+```shell
+uv run xltpl -- tpl.xlsx data.toml result.xlsx --dual-output --highlight-color FFFF9999
+```
+
+## How to use
+
+*   To use xltpl, you need to be familiar with the [syntax of jinja2 template](https://jinja.palletsprojects.com/).
+*   Get a pre-written xls/x file as the template.
+*   Insert variables in the cells, such as : 
+
+```jinja2
+{{name}}
+```
+  
+*   ~~Insert control statements in the notes(comments) of cells, use beforerow, beforecell or aftercell to seperate them :~~
+
+
+```jinja2
+beforerow{% for item in items %}
+```
+```jinja2
+beforerow{% endfor %}
+```
+
+*   Insert control statements in the cells (**v0.9**) :
+
+```jinja2
+{%- for row in rows %}
+{% set outer_loop = loop %}{% for row in rows %}
+Cell
+{{outer_loop.index}}{{loop.index}}
+{%+ endfor%}{%+ endfor%}
+```
+
+*   Run the code
+```python
+from xltpl.writerx import BookWriter
+writer = BookWriter('tpl.xlsx')
+person_info = {'name': u'Hello Wizard'}
+items = ['1', '1', '1', '1', '1', '1', '1', '1', ]
+person_info['items'] = items
+payloads = [person_info]
+writer.render_book(payloads)
+writer.save('result.xlsx')
+```
+
+## Supported
+* MergedCell   
+* Non-string value for a cell (use **{% xv variable %}** to specify a variable) 
+* For xlsx  
+Image (use **{% img variable %}**)  
+DataValidation   
+AutoFilter
+
+
+## Related
+* [pydocxtpl](https://github.com/zhangyu836/pydocxtpl)  
+A python module to generate docx files from a docx template.
+* [django-excel-export](https://github.com/zhangyu836/django-excel-export)  
+A Django library for exporting data in xlsx, xls, docx format, utilizing xltpl and pydocxtpl, with admin integration.  
+[Demo project](https://github.com/zhangyu836/django-excel-export-demo)   
+[Live demo](https://tranquil-tundra-83829.herokuapp.com/) (User name: admin
+Password: admin)   
+
+* [xltpl for nodejs](https://github.com/zhangyu836/node-xlsx-template)   
+CodeSandbox examples: 
+[browser](https://codesandbox.io/s/xlsx-export-with-exceljs-and-xltpl-58j9g6)
+[node](https://codesandbox.io/s/exceljs-template-with-xltpl-4w58xo)    
+* [xltpl for java](https://github.com/zhangyu836/xltpl4java)
+
+
+## Notes
+
+### xlrd
+
+xlrd does not extract print settings.   
+[This repo](https://github.com/zhangyu836/xlrd) does. 
+
+### xlwt
+  
+xlwt always sets the default font to 'Arial'.  
+Excel measures column width units based on the default font.   
+[This repo](https://github.com/zhangyu836/xlwt) does not.  

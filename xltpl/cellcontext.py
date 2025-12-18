@@ -3,6 +3,11 @@ import xlrd
 import xlwt
 from openpyxl.utils.datetime import to_excel
 from openpyxl.cell.cell import NUMERIC_TYPES, TIME_TYPES, STRING_TYPES
+from openpyxl.styles import PatternFill
+import csv
+from pathlib import Path
+import csv
+from pathlib import Path
 BOOL_TYPE = bool
 
 def get_type(value):
@@ -66,6 +71,58 @@ class Base(object):
                 filter(self, *args)
             self.cell_node.filters.clear()
 
+    def _log_cell_write(self):
+        """Log cell write to CSV if sheet_writer has log_path set"""
+        log_path = getattr(self.sheet_writer, 'log_path', None)
+        if not log_path:
+            return
+        # Excel column letter
+        col_letter = self._col_to_letter(self.wtcolx)
+        row_number = self.wtrowx + 1  # 1-based for display
+        address = f"{col_letter}{row_number}"
+        value = self.value if self.value is not None else self.source_cell.value if hasattr(self.source_cell, 'value') else ''
+        sheet_name = getattr(self.wtsheet, 'name', None) or getattr(self.wtsheet, 'title', 'Sheet')
+        # Append to CSV
+        log_file = Path(log_path)
+        file_exists = log_file.exists()
+        with log_file.open('a', newline='', encoding='utf-8') as f:
+            writer = csv.writer(f)
+            if not file_exists:
+                writer.writerow(['sheet', 'address', 'row', 'col', 'value'])
+            writer.writerow([sheet_name, address, row_number, self.wtcolx, str(value)])
+
+    @staticmethod
+    def _col_to_letter(col_idx):
+        """Convert 0-based column index to Excel letter (A, B, ..., Z, AA, ...)"""
+        result = []
+        col_idx += 1  # 1-based
+        while col_idx > 0:
+            col_idx -= 1
+            result.append(chr(col_idx % 26 + ord('A')))
+            col_idx //= 26
+        return ''.join(reversed(result))
+
+    # highlight helper for both backends
+    def _maybe_highlight_xls(self, style):
+        if not getattr(self.sheet_writer, "highlight", False):
+            return style
+        # xlwt color name map; fallback to red if unknown
+        color_name = getattr(self.sheet_writer, "highlight_color", "red") or "red"
+        colour_map = xlwt.Style.colour_map
+        colour_idx = colour_map.get(color_name, colour_map.get("red", 2))
+        pattern = xlwt.Pattern()
+        pattern.pattern = xlwt.Pattern.SOLID_PATTERN
+        pattern.pattern_fore_colour = colour_idx
+        style.pattern = pattern
+        return style
+
+    def _maybe_highlight_xlsx(self, target_cell):
+        if not getattr(self.sheet_writer, "highlight", False):
+            return target_cell
+        color_hex = getattr(self.sheet_writer, "highlight_color", None) or "FFFF9999"
+        target_cell.fill = PatternFill(start_color=color_hex, end_color=color_hex, fill_type="solid")
+        return target_cell
+
 
 class CellContextX(Base):
 
@@ -97,6 +154,8 @@ class CellContextX(Base):
             target._style = copy.copy(source._style)
         if source.hyperlink:
             target.hyperlink = copy.copy(source.hyperlink)
+        # apply highlight on xlsx
+        self._maybe_highlight_xlsx(target)
         self._target_cell = target
         return self._target_cell
 
@@ -105,6 +164,7 @@ class CellContextX(Base):
 
     def finish(self):
         self.apply_filters()
+        self._log_cell_write()
 
 
 
@@ -135,7 +195,7 @@ class CellContext(Base):
         wtrowx = self.wtrowx
         wtcolx = self.wtcolx
         value = self.value
-        style = self.get_style()
+        style = self._maybe_highlight_xls(self.get_style())
 
         if value is None:
             value = source_cell.value
@@ -171,3 +231,4 @@ class CellContext(Base):
     def finish(self):
         self.apply_filters()
         self.set_cell()
+        self._log_cell_write()

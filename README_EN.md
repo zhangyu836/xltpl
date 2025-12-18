@@ -1,6 +1,6 @@
 
 # xltpl
-A python module to generate xls/x files from a xls/x template.
+A python module to generate xls/x files from a xls/x template. [中文](README.md) | [日本語](README_JA.md)
 
 ## How it works
 
@@ -12,6 +12,20 @@ When the template is rendered, jinja2 extensions of cumtom tags call correspondi
 
 ```shell
 pip install xltpl
+```
+
+### Develop & test with uv
+
+```shell
+uv venv
+uv pip install -e .[test]
+uv run pytest
+```
+
+### CLI (template + TOML)
+
+```shell
+uv run xltpl -- tpl.xlsx data.toml result.xlsx --dual-output --highlight-color FFFF9999
 ```
 
 ## How to use

@@ -1,6 +1,6 @@
 
 # xltpl  
-使用 xls/x 文件作为模板来生成 xls/x 文件。 [English](README_EN.md)     
+使用 xls/x 文件作为模板来生成 xls/x 文件。 [English](README_EN.md) | [日本語](README_JA.md)
 
 ## 实现方法
 
@@ -13,6 +13,14 @@ xls/x 文件的每个工作表会被转换为一棵树。
 
 ```shell
 pip install xltpl
+```
+
+### 使用 uv 开发安装与测试
+
+```shell
+uv venv
+uv pip install -e .[test]
+uv run pytest
 ```
 
 ## 使用

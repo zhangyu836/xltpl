@@ -1,0 +1,2 @@
+[console_scripts]
+xltpl = xltpl.cli:main

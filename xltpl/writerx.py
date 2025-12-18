@@ -15,6 +15,7 @@ from .mergerx import Merger
 from .config import config
 from .celltag import CellTag
 from .image import img_cache
+from pathlib import Path
 
 class SheetWriter(SheetBase, SheetMixin):
 
@@ -23,6 +24,9 @@ class SheetWriter(SheetBase, SheetMixin):
         self.merger = sheet_resource.merger
         self.rdsheet = sheet_resource.rdsheet
         self.wtsheet = self.workbook.create_sheet(title=sheet_name)
+        self.highlight = getattr(bookwriter, 'highlight', False)
+        self.highlight_color = getattr(bookwriter, 'highlight_color', None)
+        self.log_path = getattr(bookwriter, 'log_path', None)
         self.copy_sheet_settings()
         self.wtrows = set()
         self.wtcols = set()
@@ -32,8 +36,13 @@ class SheetWriter(SheetBase, SheetMixin):
 class BookWriter(BookBase, BookMixin):
     sheet_writer_cls = SheetWriter
 
-    def __init__(self, fname, debug=False):
+    def __init__(self, fname, debug=False, highlight=False, highlight_color=None, log_path=None):
         config.debug = debug
+        self.debug = debug
+        self.highlight = highlight
+        self.highlight_color = highlight_color
+        self.log_path = log_path
+        self.template_path = Path(fname)
         self.load(fname)
 
     def load(self, fname):
