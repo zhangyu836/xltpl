@@ -23,8 +23,11 @@ def load_toml(toml_path: Path):
 
 def choose_writer(template_path: Path, highlight: bool, highlight_color: str | None):
     ext = template_path.suffix.lower()
-    if ext.endswith("x"):  # .xlsx
+    # Treat macro-enabled and template xlsx as xlsx family
+    xlsx_family = {".xlsx", ".xlsm", ".xltx", ".xltm"}
+    if ext in xlsx_family:
         return BookWriterx(str(template_path), highlight=highlight, highlight_color=highlight_color)
+    # Fallback to legacy .xls writer
     return BookWriter(str(template_path), highlight=highlight, highlight_color=highlight_color)
 
 

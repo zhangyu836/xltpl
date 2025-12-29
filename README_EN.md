@@ -188,9 +188,10 @@ writer.save('result.xlsx')
 ```
 
 ## Supported
+* xls (xlrd/xlwt) / xlsx and xlsm (openpyxl)
 * MergedCell   
 * Non-string value for a cell (use **{% xv variable %}** to specify a variable) 
-* For xlsx  
+* For xlsx family  
 Image (use **{% img variable %}**)  
 DataValidation   
 AutoFilter

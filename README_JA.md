@@ -170,7 +170,7 @@ writer2.render_and_save(payloads, "result.xlsx", dual_output=True, highlight_col
 ```
 
 ## サポート状況
-- xls (xlrd/xlwt) / xlsx (openpyxl)
+- xls (xlrd/xlwt) / xlsx・xlsm（openpyxl）
 - マージセル、リッチテキスト、画像など
 
 ## ライセンス

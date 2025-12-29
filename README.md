@@ -187,9 +187,10 @@ writer.save('result.xlsx')
 ```
 
 ## 支持的特性
+* xls (xlrd/xlwt) / xlsx、xlsm（openpyxl）
 * 合并单元格 (MergedCell)   
 * 单元格非字符串值 (使用 **{% xv variable %}** 来表示变量)   
-* 对于 xlsx     
+* 对于 xlsx 系列     
 图片 (使用 **{% img variable %}**)     
 数据有效性(DataValidation)     
 筛选 (AutoFilter)   
