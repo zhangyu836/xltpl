@@ -54,6 +54,39 @@ name = "Product A"
 price = 1000
 ```
 
+For multiple operations in order (e.g., several Excel templates and file copies), use `[[xltpl_tasks]]`:
+
+```toml
+[variables]
+project = "demo"
+date = "2025-12-30"
+customer = "ACME"
+base_out = "output/{{ project }}/{{ date }}"
+
+[[xltpl_tasks]]
+type = "excel"
+template = "examples/sample_invoice.xlsx"
+[[xltpl_tasks.outputs]]
+path = "{{ base_out }}/invoice_{{ customer }}.xlsx"
+[[xltpl_tasks.outputs]]
+path = "{{ base_out }}/invoice_{{ customer }}_highlight.xlsx"
+highlight = true
+highlight_color = "FFFF9999"
+
+[[xltpl_tasks]]
+type = "excel"
+template = "examples/sample_list_template.xlsx"
+[[xltpl_tasks.outputs]]
+path = "{{ base_out }}/list_{{ project }}.xlsx"
+
+[[xltpl_tasks]]
+type = "copy"
+source = "examples/images/*.jpg"
+dest_dir = "{{ base_out }}/images"
+preserve_tree = false
+overwrite = true
+```
+
 **Legacy format**: Still supported for backward compatibility
 
 ```shell
