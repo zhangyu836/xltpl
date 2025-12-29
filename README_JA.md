@@ -83,6 +83,12 @@ preserve_tree = false
 overwrite = true
 ```
 
+#### パス展開のルール
+- `[variables]` の値で `template`/`path`/`source`/`dest_dir` は Jinja2 (`{{ ... }}`) により展開されます。
+- 相対パスは「設定ファイルの場所（TOML）」を起点に解決されます。
+- `excel` タスクの各出力で `highlight` と `highlight_color` を個別指定できます。
+- `copy` タスクはグロブに対応（例: `**/*.pdf`）。`preserve_tree` でフォルダ構造維持、`overwrite` で上書き可否を制御します。
+
 **旧形式**：後方互換性のため引き続きサポート
 
 ```shell

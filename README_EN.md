@@ -87,6 +87,12 @@ preserve_tree = false
 overwrite = true
 ```
 
+#### Path Expansion Rules
+- All `template`/`path`/`source`/`dest_dir` fields use Jinja2 expansion from shared `[variables]`.
+- Relative paths are resolved from the TOML file location.
+- For `excel` tasks, each output can set `highlight` and `highlight_color` independently.
+- `copy` tasks support globbing (e.g., `**/*.pdf`), with `preserve_tree` to keep directory layout and `overwrite` to control replacing files.
+
 **Legacy format**: Still supported for backward compatibility
 
 ```shell

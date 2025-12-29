@@ -88,6 +88,12 @@ preserve_tree = false
 overwrite = true
 ```
 
+#### 路径展开规则
+- 所有 `template`/`path`/`source`/`dest_dir` 字段使用共享 `[variables]` 的值进行 Jinja2 (`{{ ... }}`) 展开。
+- 相对路径以 TOML 配置文件所在目录为起点解析。
+- `excel` 任务的每个输出可单独设置 `highlight` 和 `highlight_color`。
+- `copy` 任务支持通配（例如 `**/*.pdf`），`preserve_tree` 保留目录结构，`overwrite` 控制是否覆盖。
+
 **旧格式**：仍然支持，用于向后兼容
 
 ```shell
