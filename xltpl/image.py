@@ -33,7 +33,20 @@ class Img(Image):
         self.format = image.format
 
     def set_ref(self, ref):
+        # Store current anchor before reinitializing
+        old_anchor = self.anchor
+        old_width = self.width
+        old_height = self.height
+        old_format = self.format
         super(Img, self).__init__(ref)
+        # Restore custom anchor if it was set
+        if old_anchor and old_anchor != self.anchor:
+            self.anchor = old_anchor
+        # Restore width/height if they were customized
+        if old_width != self.width:
+            self.width = old_width
+        if old_height != self.height:
+            self.height = old_height
 
     @property
     def path(self):

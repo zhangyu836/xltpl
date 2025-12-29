@@ -1,0 +1,9 @@
+# sample variables for examples/sample_image_template.xlsx (image filter version)
+# Usage: uv run xltpl -- examples/sample_image_template.xlsx examples/sample_image.toml result.xlsx
+
+[variables]
+name = "山田太郎"
+issue_date = "2025-12-29"
+note = "画像フィルターの例"
+avatar_path = "examples/images/0.jpg"
+remarks = "画像フィルターで画像とそのサイズを一度に指定できます。"

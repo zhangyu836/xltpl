@@ -57,7 +57,29 @@ class XvExtension(Extension):
         xvcell = self.environment.node_map.get_node(key)
         if xv is None or type(xv) is Undefined:
             xv = ''
+        
+        # Check if xv is an ImageMarker (from {{ image_path | img() }} syntax)
+        from .filters import ImageMarker
+        if isinstance(xv, ImageMarker):
+            # Convert to ImageRef and set on cell
+            image_ref = ImageRef(xv.path, 0, xv.width, xv.height)
+            if not hasattr(xvcell, 'image_ref'):
+                xvcell.image_ref = image_ref
+            # Set cell value to empty
+            xv = ''
+        
         xvcell.rv = xv
+        
+        # Check if there are any pending image_refs from filters (legacy {% xv %} support)
+        # The img_filter may have stored image_ref during xv evaluation
+        if hasattr(self.environment, '_pending_image_ref') and self.environment._pending_image_ref:
+            pending_ref = self.environment._pending_image_ref
+            # Set it on the current cell (xvcell)
+            if not hasattr(xvcell, 'image_ref'):
+                xvcell.image_ref = pending_ref
+            # Clear the pending ref
+            self.environment._pending_image_ref = None
+        
         return six.text_type(xv)
 
 class OpExtension(Extension):
@@ -122,13 +144,15 @@ except:
 
 class ImageRef():
 
-    def __init__(self, image, image_index):
+    def __init__(self, image, image_index, width=None, height=None):
         self.image = image
         self.image_index = image_index
         self.rdrowx = -1
         self.rdcolx = -1
         self.wtrowx = -1
         self.wtcolx = -1
+        self.width = width
+        self.height = height
         if not isinstance(image, ImageFile):
             fname = six.text_type(image)
             if not os.path.exists(fname):

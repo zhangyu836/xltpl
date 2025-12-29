@@ -23,6 +23,33 @@ uv pip install -e .[test]
 uv run pytest
 ```
 
+### CLI 命令行 (模板 + TOML)
+
+```shell
+uv run xltpl -- tpl.xlsx data.toml result.xlsx --dual-output --highlight-color FFFF9999
+```
+
+**TOML 文件格式**
+
+在 `[variables]` 部分定义模板变量：
+
+```toml
+[variables]
+name = "张三"
+issue_date = "2025-12-29"
+
+# 对于列表，使用 [[variables.list_name]]
+[[variables.items]]
+name = "商品A"
+price = 1000
+
+[[variables.items]]
+name = "商品B"
+price = 2000
+```
+
+旧格式 `[[payloads]]` 仍然支持，以保持向后兼容性。
+
 ## 使用
 
 *   要使用 xltpl，需要了解 [jinja2 模板的语法](http://docs.jinkan.org/docs/jinja2/templates.html) 。  
@@ -51,6 +78,30 @@ Cell
 {%+ endfor%}{%+ endfor%}
 ```
 
+**图片插入**
+
+使用 `img` 过滤器插入图片：
+
+```jinja2
+{{ image_path | img(120, 140) }}
+```
+
+- 第一个参数：图片文件路径
+- 第二个参数（可选）：宽度（像素）
+- 第三个参数（可选）：高度（像素）
+
+也可以使用关键字参数：
+
+```jinja2
+{{ image_path | img(width=120, height=140) }}
+```
+
+在 TOML 文件中指定图片路径：
+
+```toml
+[variables]
+avatar_path = "images/avatar.jpg"
+```
 
 *   运行代码
 ```python

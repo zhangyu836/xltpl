@@ -143,15 +143,28 @@ class ImageMerge(MergeMixin):
 
     def set_image_ref(self, image_ref):
         if image_ref.image:
-            self.image_ref_map[image_ref.wt_top_left] = image_ref.image
+            # Store both image and its dimension info
+            self.image_ref_map[image_ref.wt_top_left] = {
+                'image': image_ref.image,
+                'width': image_ref.width,
+                'height': image_ref.height
+            }
 
     def collect_range(self):
         self.new_range()
         self.set_range()
         for key,image in self.image_copy_map.items():
-            ref = self.image_ref_map.get(key)
-            if ref:
-                image.set_ref(ref)
+            ref_data = self.image_ref_map.get(key)
+            if ref_data:
+                image.set_ref(ref_data['image'])
+                # Apply dimensions through internal openpyxl properties
+                if 'width' in ref_data and ref_data['width'] and 'height' in ref_data and ref_data['height']:
+                    width_px = ref_data['width']
+                    height_px = ref_data['height']
+                    # Direct assignment to openpyxl Image dimensions
+                    # These are in pixels at 96 DPI
+                    image.width = width_px
+                    image.height = height_px
             self.merger.add_image(image)
         self.image_copy_map.clear()
         self.image_ref_map.clear()
@@ -181,9 +194,24 @@ class ImageMerger(MergerMixin):
 
     def set_image_ref(self, image_ref):
         _merge = self._merge_map.get(image_ref.image_key)
-        if not _merge:
-            return
-        _merge.set_image_ref(image_ref)
+        if _merge:
+            # Existing placeholder image - set ref
+            _merge.set_image_ref(image_ref)
+        else:
+            # No placeholder - create new image directly
+            if image_ref.image and image_ref.wt_top_left:
+                from openpyxl.drawing.image import Image
+                # Create new openpyxl Image from file path
+                openpyxl_image = Image(image_ref.image)
+                if image_ref.width and image_ref.height:
+                    openpyxl_image.width = image_ref.width
+                    openpyxl_image.height = image_ref.height
+                # Set anchor position
+                openpyxl_image.anchor = f"{chr(64 + image_ref.wt_top_left[1])}{image_ref.wt_top_left[0]}"
+                # Wrap with Img class for consistency and duplicate checking
+                new_image = Img(openpyxl_image)
+                # Add to images list for later insertion
+                self.add_image(new_image)
 
     def merge_cell(self, rdrowx, rdcolx, wtrowx, wtcolx):
         for _merge in self._merge_list:
@@ -243,8 +271,10 @@ class Merger:
         dv_merger = DvMerger(rdsheet)
         self.image_merger = image_merger = ImageMerger(rdsheet)
         auto_filter = AutoFilter(rdsheet)
-        _merger_list = [cell_merger, dv_merger, image_merger, auto_filter]
-        self.merger_list = []
+        # Always include image_merger even if no placeholder images,
+        # since images can be added dynamically via filters
+        _merger_list = [cell_merger, dv_merger, auto_filter]
+        self.merger_list = [image_merger]  # Always include
         for merger in _merger_list:
             if merger.to_merge:
                 self.merger_list.append(merger)

@@ -42,6 +42,11 @@ class SheetMixin(object):
         self.box.next_cell()
         self.merger.merge_cell(cell_node.rowx, cell_node.colx, self.box.bottom, self.box.right)
         self.copy_dimensions(cell_node.rowx, cell_node.colx, self.box.bottom, self.box.right)
+        
+        # Handle image_ref if present in cell_node
+        if hasattr(cell_node, 'image_ref') and cell_node.image_ref:
+            self.set_image_ref_with_coords(cell_node.image_ref, cell_node.rowx, cell_node.colx)
+            
         if cell_node.sheet_cell:
             cell_context = self.get_cell_context(cell_node, rv, cty)
             cell_context.finish()
@@ -51,9 +56,17 @@ class SheetMixin(object):
                     func(*func_args, cell_context)
                 cell_node.ops.clear()
 
+    def set_image_ref_with_coords(self, image_ref, rdrowx, rdcolx):
+        """Set image ref with proper output coordinates"""
+        image_ref.rdrowx = rdrowx
+        image_ref.rdcolx = rdcolx
+        image_ref.wtrowx = self.box.bottom
+        image_ref.wtcolx = self.box.right
+        self.merger.set_image_ref(image_ref)
+
     def set_image_ref(self, image_ref):
         image_ref.wtrowx = self.box.bottom
-        image_ref.wtcolx = self.box.right + 1
+        image_ref.wtcolx = self.box.right
         self.merger.set_image_ref(image_ref)
 
 

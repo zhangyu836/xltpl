@@ -23,6 +23,27 @@ uv run pytest
 uv run xltpl -- tpl.xlsx data.toml result.xlsx --dual-output --highlight-color FFFF9999
 ```
 
+**TOML ファイル形式**
+
+`[variables]` セクションでテンプレート変数を定義します：
+
+```toml
+[variables]
+name = "山田太郎"
+issue_date = "2025-12-29"
+
+# リストの場合は [[variables.list_name]] で定義
+[[variables.items]]
+name = "商品A"
+price = 1000
+
+[[variables.items]]
+name = "商品B"
+price = 2000
+```
+
+レガシー形式の `[[payloads]]` も引き続きサポートされています。
+
 ## 使い方の概要
 - jinja2 のテンプレート構文を理解しているとスムーズです。
 - xls/xlsx をテンプレートとして用意し、セルに変数を埋め込みます。
@@ -35,6 +56,32 @@ uv run xltpl -- tpl.xlsx data.toml result.xlsx --dual-output --highlight-color F
 {{ loop.index }}
 {%- endfor %}
 ```
+
+**画像の挿入**
+
+画像を挿入するには `img` フィルターを使います：
+
+```jinja2
+{{ image_path | img(120, 140) }}
+```
+
+- 第一引数: 画像ファイルのパス
+- 第二引数（オプション）: 幅（ピクセル）
+- 第三引数（オプション）: 高さ（ピクセル）
+
+キーワード引数でも指定できます：
+
+```jinja2
+{{ image_path | img(width=120, height=140) }}
+```
+
+TOML ファイルで画像パスを指定：
+
+```toml
+[variables]
+avatar_path = "images/avatar.jpg"
+```
+
 - シンプルな使用例:
 ```python
 from xltpl.writerx import BookWriter

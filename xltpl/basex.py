@@ -20,7 +20,8 @@ class SheetBase():
         self.wtsheet.protection = copy.copy(self.rdsheet.protection)
         self.wtsheet.HeaderFooter = copy.copy(self.rdsheet.HeaderFooter)
         self.wtsheet.views = copy.copy(self.rdsheet.views)
-        self.wtsheet._images = copy.copy(self.rdsheet._images)
+        # Don't copy placeholder images - images are added dynamically via filters
+        self.wtsheet._images = []
 
     def copy_row_dimension(self, rdrowx, wtrowx):
         if wtrowx in self.wtrows:

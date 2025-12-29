@@ -28,6 +28,27 @@ uv run pytest
 uv run xltpl -- tpl.xlsx data.toml result.xlsx --dual-output --highlight-color FFFF9999
 ```
 
+**TOML file format**
+
+Define template variables in the `[variables]` section:
+
+```toml
+[variables]
+name = "John Doe"
+issue_date = "2025-12-29"
+
+# For lists, use [[variables.list_name]]
+[[variables.items]]
+name = "Product A"
+price = 1000
+
+[[variables.items]]
+name = "Product B"
+price = 2000
+```
+
+The legacy `[[payloads]]` format is still supported for backward compatibility.
+
 ## How to use
 
 *   To use xltpl, you need to be familiar with the [syntax of jinja2 template](https://jinja.palletsprojects.com/).
@@ -56,6 +77,31 @@ beforerow{% endfor %}
 Cell
 {{outer_loop.index}}{{loop.index}}
 {%+ endfor%}{%+ endfor%}
+```
+
+**Image insertion**
+
+To insert images, use the `img` filter:
+
+```jinja2
+{{ image_path | img(120, 140) }}
+```
+
+- First argument: Path to image file
+- Second argument (optional): Width in pixels
+- Third argument (optional): Height in pixels
+
+You can also use keyword arguments:
+
+```jinja2
+{{ image_path | img(width=120, height=140) }}
+```
+
+In your TOML file:
+
+```toml
+[variables]
+avatar_path = "images/avatar.jpg"
 ```
 
 *   Run the code

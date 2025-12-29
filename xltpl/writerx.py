@@ -50,6 +50,7 @@ class BookWriter(BookBase, BookMixin):
         self.font_map = {}
         self.node_map = NodeMap()
         self.jinja_env = JinjaEnvx(self.node_map)
+        from .mergerx import Merger
         self.merger_cls = Merger
         self.sheet_writer_map = {}
         self.sheet_resource_map = SheetResourceMap(self, self.jinja_env)

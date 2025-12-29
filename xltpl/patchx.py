@@ -14,8 +14,7 @@ class ExWriter(ExcelWriter):
                     continue
                 else:
                     _written[key] = True
-            else:
-                print(img, 'not Img')
+            # All images should now be Img instances with key attribute
             self._archive.writestr(img.path[1:], img._data())
 
 ExcelWriter._write_images = ExWriter._write_images

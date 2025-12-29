@@ -4,6 +4,7 @@ from jinja2.exceptions import TemplateSyntaxError
 from .xlext import NodeExtension, SegmentExtension, XvExtension, \
     ImageExtension, ImagexExtension, OpExtension, NoopExtension
 from .ynext import YnExtension, YnxExtension
+from .filters import img_filter
 
 class Env(Environment):
 
@@ -95,3 +96,7 @@ class JinjaEnvx(Env):
                                        XvExtension, ImagexExtension, OpExtension])
         self.node_map = node_map
         self.offset = 0
+        # Register image filter
+        self.filters['img'] = img_filter
+        # Storage for pending image refs from filters (for {% xv %} compatibility)
+        self._pending_image_ref = None

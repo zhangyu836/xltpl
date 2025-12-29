@@ -140,6 +140,7 @@ class CellContextX(Base):
         value = self.value
         data_type = self.data_type
         target = self.wtsheet.cell(column=wtcolx, row=wtrowx)
+        
         if value is None:
             target._value = source._value
             target.data_type = source.data_type
