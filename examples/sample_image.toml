@@ -1,5 +1,16 @@
 # sample variables for examples/sample_image_template.xlsx (image filter version)
-# Usage: uv run xltpl -- examples/sample_image_template.xlsx examples/sample_image.toml result.xlsx
+# Usage: uv run xltpl examples/sample_image.toml
+
+[xltpl_input]
+template = "examples/sample_image_template.xlsx"
+
+[[xltpl_output]]
+path = "result.xlsx"
+
+[[xltpl_output]]
+path = "result_highlight.xlsx"
+highlight = true
+highlight_color = "FFFF9999"
 
 [variables]
 name = "山田太郎"

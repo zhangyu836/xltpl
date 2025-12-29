@@ -24,6 +24,38 @@ uv run pytest
 
 ### CLI (template + TOML)
 
+**New format (recommended)**: Single TOML configuration file
+
+```shell
+uv run xltpl config.toml
+```
+
+Define template, outputs, and variables all in the TOML file:
+
+```toml
+[xltpl_input]
+template = "examples/sample_{{ doc_type }}.xlsx"
+
+[[xltpl_output]]
+path = "result_{{ doc_type }}_{{ date }}.xlsx"
+
+[[xltpl_output]]
+path = "result_highlighted.xlsx"
+highlight = true
+highlight_color = "FFFF9999"
+
+[variables]
+doc_type = "invoice"
+date = "2025-12-30"
+name = "John Doe"
+
+[[variables.items]]
+name = "Product A"
+price = 1000
+```
+
+**Legacy format**: Still supported for backward compatibility
+
 ```shell
 uv run xltpl -- tpl.xlsx data.toml result.xlsx --dual-output --highlight-color FFFF9999
 ```

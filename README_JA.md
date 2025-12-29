@@ -19,6 +19,39 @@ uv run pytest
 ```
 
 ### CLI でテンプレート + TOML をレンダリング
+
+**新形式（推奨）**：単一の TOML 設定ファイル
+
+```shell
+uv run xltpl config.toml
+```
+
+TOML ファイルでテンプレート、出力、変数をすべて定義します：
+
+```toml
+[xltpl_input]
+template = "examples/sample_{{ doc_type }}.xlsx"
+
+[[xltpl_output]]
+path = "result_{{ doc_type }}_{{ date }}.xlsx"
+
+[[xltpl_output]]
+path = "result_highlighted.xlsx"
+highlight = true
+highlight_color = "FFFF9999"
+
+[variables]
+doc_type = "invoice"
+date = "2025-12-30"
+name = "山田太郎"
+
+[[variables.items]]
+name = "商品A"
+price = 1000
+```
+
+**旧形式**：後方互換性のため引き続きサポート
+
 ```shell
 uv run xltpl -- tpl.xlsx data.toml result.xlsx --dual-output --highlight-color FFFF9999
 ```

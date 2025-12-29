@@ -1,5 +1,11 @@
 # リスト展開のサンプル
-# Usage: uv run xltpl -- examples/sample_list_template.xlsx examples/sample_list.toml examples/sample_list_result.xlsx
+# Usage: uv run xltpl examples/sample_list.toml
+
+[xltpl_input]
+template = "examples/sample_list_template.xlsx"
+
+[[xltpl_output]]
+path = "examples/sample_list_result.xlsx"
 
 [variables]
 title = "社員名簿"

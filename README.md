@@ -25,6 +25,38 @@ uv run pytest
 
 ### CLI 命令行 (模板 + TOML)
 
+**新格式（推荐）**：单一 TOML 配置文件
+
+```shell
+uv run xltpl config.toml
+```
+
+TOML 文件中同时定义模板、输出和变量：
+
+```toml
+[xltpl_input]
+template = "examples/sample_{{ doc_type }}.xlsx"
+
+[[xltpl_output]]
+path = "result_{{ doc_type }}_{{ date }}.xlsx"
+
+[[xltpl_output]]
+path = "result_highlighted.xlsx"
+highlight = true
+highlight_color = "FFFF9999"
+
+[variables]
+doc_type = "invoice"
+date = "2025-12-30"
+name = "张三"
+
+[[variables.items]]
+name = "商品A"
+price = 1000
+```
+
+**旧格式**：仍然支持，用于向后兼容
+
 ```shell
 uv run xltpl -- tpl.xlsx data.toml result.xlsx --dual-output --highlight-color FFFF9999
 ```

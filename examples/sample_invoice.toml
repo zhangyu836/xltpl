@@ -1,4 +1,16 @@
 # sample variables for examples/sample_invoice.xlsx
+# Usage: uv run xltpl examples/sample_invoice.toml
+
+[xltpl_input]
+template = "examples/sample_invoice.xlsx"
+
+[[xltpl_output]]
+path = "invoice_result.xlsx"
+
+[[xltpl_output]]
+path = "invoice_highlight.xlsx"
+highlight = true
+highlight_color = "FFFF9999"
 
 [variables]
 issue_date = "2025-12-29"
@@ -19,7 +31,7 @@ subtotal = 600
 tax_amount = 60
 total = 660
 
-[[payloads.items]]
+[[variables.items]]
 name = "ボールペン"
 qty = 12
 price = 80
@@ -28,7 +40,7 @@ subtotal = 960
 tax_amount = 96
 total = 1056
 
-[[payloads.items]]
+[[variables.items]]
 name = "ファイル"
 qty = 3
 price = 260
