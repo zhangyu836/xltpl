@@ -2,6 +2,9 @@
 # xltpl
 A python module to generate xls/x files from a xls/x template. [中文](README.md) | [日本語](README_JA.md)
 
+> **Note**: This tool is designed to work with [Taskfile](https://taskfile.dev/). It uses YAML `vars:` sections for variable definitions, allowing you to specify templates and output files from Taskfile.
+> Taskfile-style `{{ .VAR }}` is not a full Go template implementation; we only normalize it to `{{ VAR }}` before rendering.
+
 ## How it works
 
 When xltpl reads a xls/x file, it creates a tree for each worksheet.  
@@ -22,103 +25,49 @@ uv pip install -e .[test]
 uv run pytest
 ```
 
-### CLI (template + TOML)
+### CLI (template + YAML)
 
-**New format (recommended)**: Single TOML configuration file
+Specify template file, output file, and variables file:
 
 ```shell
-uv run xltpl config.toml
+uv run xltpl template.xlsx output.xlsx vars.yaml
 ```
 
-Define template, outputs, and variables all in the TOML file:
+**Integration with Taskfile:**
 
-```toml
-[xltpl_input]
-template = "examples/sample_{{ doc_type }}.xlsx"
+```yaml
+# Taskfile.yml
+version: '3'
 
-[[xltpl_output]]
-path = "result_{{ doc_type }}_{{ date }}.xlsx"
+vars:
+  DOC_TYPE: invoice
+  DATE: "2025-12-30"
+  NAME: "John Doe"
 
-[[xltpl_output]]
-path = "result_highlighted.xlsx"
-highlight = true
-highlight_color = "FFFF9999"
-
-[variables]
-doc_type = "invoice"
-date = "2025-12-30"
-name = "John Doe"
-
-[[variables.items]]
-name = "Product A"
-price = 1000
+tasks:
+  render:
+    cmds:
+      - xltpl templates/{{.DOC_TYPE}}.xlsx output/result.xlsx vars.yaml
 ```
 
-For multiple operations in order (e.g., several Excel templates and file copies), use `[[xltpl_tasks]]`:
+YAML file contains only variables (same style as Taskfile's `vars:`):
 
-```toml
-[variables]
-project = "demo"
-date = "2025-12-30"
-customer = "ACME"
-base_out = "output/{{ project }}/{{ date }}"
-
-[[xltpl_tasks]]
-type = "excel"
-template = "examples/sample_invoice.xlsx"
-[[xltpl_tasks.outputs]]
-path = "{{ base_out }}/invoice_{{ customer }}.xlsx"
-[[xltpl_tasks.outputs]]
-path = "{{ base_out }}/invoice_{{ customer }}_highlight.xlsx"
-highlight = true
-highlight_color = "FFFF9999"
-
-[[xltpl_tasks]]
-type = "excel"
-template = "examples/sample_list_template.xlsx"
-[[xltpl_tasks.outputs]]
-path = "{{ base_out }}/list_{{ project }}.xlsx"
-
-[[xltpl_tasks]]
-type = "copy"
-source = "examples/images/*.jpg"
-dest_dir = "{{ base_out }}/images"
-preserve_tree = false
-overwrite = true
+```yaml
+vars:
+  doc_type: "invoice"
+  date: "2025-12-30"
+  name: "John Doe"
+  items:
+    - name: "Product A"
+      price: 1000
+    - name: "Product B"
+      price: 2000
 ```
 
 #### Path Expansion Rules
-- All `template`/`path`/`source`/`dest_dir` fields use Jinja2 expansion from shared `[variables]`.
-- Relative paths are resolved from the TOML file location.
-- For `excel` tasks, each output can set `highlight` and `highlight_color` independently.
-- `copy` tasks support globbing (e.g., `**/*.pdf`), with `preserve_tree` to keep directory layout and `overwrite` to control replacing files.
-
-**Legacy format**: Still supported for backward compatibility
-
-```shell
-uv run xltpl -- tpl.xlsx data.toml result.xlsx --dual-output --highlight-color FFFF9999
-```
-
-**TOML file format**
-
-Define template variables in the `[variables]` section:
-
-```toml
-[variables]
-name = "John Doe"
-issue_date = "2025-12-29"
-
-# For lists, use [[variables.list_name]]
-[[variables.items]]
-name = "Product A"
-price = 1000
-
-[[variables.items]]
-name = "Product B"
-price = 2000
-```
-
-The legacy `[[payloads]]` format is still supported for backward compatibility.
+- Template and output files are specified from the command line.
+- YAML file contains only the `vars` section.
+- Relative paths are resolved from the execution directory.
 
 ## How to use
 

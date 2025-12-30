@@ -1,6 +1,9 @@
 # xltpl
 Excel (xls/xlsx) のテンプレートから同形式のファイルを生成するライブラリです。 [English](README_EN.md) | [中文](README.md)
 
+> **Note**: このツールは [Taskfile](https://taskfile.dev/) との併用を想定して設計されています。変数定義に YAML の `vars:` セクションを使用し、Taskfile からテンプレートと出力ファイルを指定できます。
+> Taskfile の `{{ .VAR }}` 記法は完全な Go テンプレート互換ではありませんが、先頭ドット付きプレースホルダは内部で `{{ VAR }}` に置換した上でレンダリングします。
+
 ## しくみ
 - テンプレートの各シートをツリー構造に変換
 - ツリーをカスタムタグ付きの jinja2 テンプレートに変換
@@ -18,103 +21,49 @@ uv pip install -e .[test]
 uv run pytest
 ```
 
-### CLI でテンプレート + TOML をレンダリング
+### CLI でテンプレート + YAML をレンダリング
 
-**新形式（推奨）**：単一の TOML 設定ファイル
+テンプレートファイル、出力ファイル、変数ファイルを指定して実行：
 
 ```shell
-uv run xltpl config.toml
+uv run xltpl template.xlsx output.xlsx vars.yaml
 ```
 
-TOML ファイルでテンプレート、出力、変数をすべて定義します：
+**Taskfile との連携例：**
 
-```toml
-[xltpl_input]
-template = "examples/sample_{{ doc_type }}.xlsx"
+```yaml
+# Taskfile.yml
+version: '3'
 
-[[xltpl_output]]
-path = "result_{{ doc_type }}_{{ date }}.xlsx"
+vars:
+  DOC_TYPE: invoice
+  DATE: "2025-12-30"
+  NAME: "山田太郎"
 
-[[xltpl_output]]
-path = "result_highlighted.xlsx"
-highlight = true
-highlight_color = "FFFF9999"
-
-[variables]
-doc_type = "invoice"
-date = "2025-12-30"
-name = "山田太郎"
-
-[[variables.items]]
-name = "商品A"
-price = 1000
+tasks:
+  render:
+    cmds:
+      - xltpl templates/{{.DOC_TYPE}}.xlsx output/result.xlsx vars.yaml
 ```
 
-複数の処理を順序通りに実行したい場合は、`[[xltpl_tasks]]` を使います（Excelテンプレート複数、ファイルコピーなど混在可能）：
+YAML ファイルでは変数のみを定義します（Taskfile の `vars:` と同じスタイル）：
 
-```toml
-[variables]
-project = "demo"
-date = "2025-12-30"
-customer = "ACME"
-base_out = "output/{{ project }}/{{ date }}"
-
-[[xltpl_tasks]]
-type = "excel"
-template = "examples/sample_invoice.xlsx"
-[[xltpl_tasks.outputs]]
-path = "{{ base_out }}/invoice_{{ customer }}.xlsx"
-[[xltpl_tasks.outputs]]
-path = "{{ base_out }}/invoice_{{ customer }}_highlight.xlsx"
-highlight = true
-highlight_color = "FFFF9999"
-
-[[xltpl_tasks]]
-type = "excel"
-template = "examples/sample_list_template.xlsx"
-[[xltpl_tasks.outputs]]
-path = "{{ base_out }}/list_{{ project }}.xlsx"
-
-[[xltpl_tasks]]
-type = "copy"
-source = "examples/images/*.jpg"
-dest_dir = "{{ base_out }}/images"
-preserve_tree = false
-overwrite = true
+```yaml
+vars:
+  doc_type: "invoice"
+  date: "2025-12-30"
+  name: "山田太郎"
+  items:
+    - name: "商品A"
+      price: 1000
+    - name: "商品B"
+      price: 2000
 ```
 
 #### パス展開のルール
-- `[variables]` の値で `template`/`path`/`source`/`dest_dir` は Jinja2 (`{{ ... }}`) により展開されます。
-- 相対パスは「設定ファイルの場所（TOML）」を起点に解決されます。
-- `excel` タスクの各出力で `highlight` と `highlight_color` を個別指定できます。
-- `copy` タスクはグロブに対応（例: `**/*.pdf`）。`preserve_tree` でフォルダ構造維持、`overwrite` で上書き可否を制御します。
-
-**旧形式**：後方互換性のため引き続きサポート
-
-```shell
-uv run xltpl -- tpl.xlsx data.toml result.xlsx --dual-output --highlight-color FFFF9999
-```
-
-**TOML ファイル形式**
-
-`[variables]` セクションでテンプレート変数を定義します：
-
-```toml
-[variables]
-name = "山田太郎"
-issue_date = "2025-12-29"
-
-# リストの場合は [[variables.list_name]] で定義
-[[variables.items]]
-name = "商品A"
-price = 1000
-
-[[variables.items]]
-name = "商品B"
-price = 2000
-```
-
-レガシー形式の `[[payloads]]` も引き続きサポートされています。
+- テンプレートファイルと出力ファイルはコマンドラインから指定します。
+- YAML ファイルには `vars` セクションのみを記述します。
+- 相対パスは実行ディレクトリを起点に解決されます。
 
 ## 使い方の概要
 - jinja2 のテンプレート構文を理解しているとスムーズです。
@@ -147,11 +96,11 @@ price = 2000
 {{ image_path | img(width=120, height=140) }}
 ```
 
-TOML ファイルで画像パスを指定：
+YAML ファイルで画像パスを指定：
 
-```toml
-[variables]
-avatar_path = "images/avatar.jpg"
+```yaml
+vars:
+  avatar_path: "images/avatar.jpg"
 ```
 
 - シンプルな使用例:

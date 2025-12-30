@@ -2,6 +2,9 @@
 # xltpl  
 使用 xls/x 文件作为模板来生成 xls/x 文件。 [English](README_EN.md) | [日本語](README_JA.md)
 
+> **注意**：此工具设计用于与 [Taskfile](https://taskfile.dev/) 配合使用。使用 YAML 的 `vars:` 部分定义变量，并从 Taskfile 指定模板和输出文件。
+> Taskfile 的 `{{ .VAR }}` 语法并非完全兼容 Go 模板，但会在内部转换为 `{{ VAR }}` 后再渲染。
+
 ## 实现方法
 
 xls/x 文件的每个工作表会被转换为一棵树。  
@@ -23,103 +26,49 @@ uv pip install -e .[test]
 uv run pytest
 ```
 
-### CLI 命令行 (模板 + TOML)
+### CLI 命令行（模板 + YAML）
 
-**新格式（推荐）**：单一 TOML 配置文件
+指定模板文件、输出文件和变量文件来执行：
 
 ```shell
-uv run xltpl config.toml
+uv run xltpl template.xlsx output.xlsx vars.yaml
 ```
 
-TOML 文件中同时定义模板、输出和变量：
+**与 Taskfile 集成示例：**
 
-```toml
-[xltpl_input]
-template = "examples/sample_{{ doc_type }}.xlsx"
+```yaml
+# Taskfile.yml
+version: '3'
 
-[[xltpl_output]]
-path = "result_{{ doc_type }}_{{ date }}.xlsx"
+vars:
+  DOC_TYPE: invoice
+  DATE: "2025-12-30"
+  NAME: "张三"
 
-[[xltpl_output]]
-path = "result_highlighted.xlsx"
-highlight = true
-highlight_color = "FFFF9999"
-
-[variables]
-doc_type = "invoice"
-date = "2025-12-30"
-name = "张三"
-
-[[variables.items]]
-name = "商品A"
-price = 1000
+tasks:
+  render:
+    cmds:
+      - xltpl templates/{{.DOC_TYPE}}.xlsx output/result.xlsx vars.yaml
 ```
 
-需要按顺序执行多个操作（例如多个 Excel 模板和文件复制）时，使用 `[[xltpl_tasks]]`：
+YAML 文件中仅定义变量（与 Taskfile 的 `vars:` 样式相同）：
 
-```toml
-[variables]
-project = "demo"
-date = "2025-12-30"
-customer = "ACME"
-base_out = "output/{{ project }}/{{ date }}"
-
-[[xltpl_tasks]]
-type = "excel"
-template = "examples/sample_invoice.xlsx"
-[[xltpl_tasks.outputs]]
-path = "{{ base_out }}/invoice_{{ customer }}.xlsx"
-[[xltpl_tasks.outputs]]
-path = "{{ base_out }}/invoice_{{ customer }}_highlight.xlsx"
-highlight = true
-highlight_color = "FFFF9999"
-
-[[xltpl_tasks]]
-type = "excel"
-template = "examples/sample_list_template.xlsx"
-[[xltpl_tasks.outputs]]
-path = "{{ base_out }}/list_{{ project }}.xlsx"
-
-[[xltpl_tasks]]
-type = "copy"
-source = "examples/images/*.jpg"
-dest_dir = "{{ base_out }}/images"
-preserve_tree = false
-overwrite = true
+```yaml
+vars:
+  doc_type: "invoice"
+  date: "2025-12-30"
+  name: "张三"
+  items:
+    - name: "商品A"
+      price: 1000
+    - name: "商品B"
+      price: 2000
 ```
 
 #### 路径展开规则
-- 所有 `template`/`path`/`source`/`dest_dir` 字段使用共享 `[variables]` 的值进行 Jinja2 (`{{ ... }}`) 展开。
-- 相对路径以 TOML 配置文件所在目录为起点解析。
-- `excel` 任务的每个输出可单独设置 `highlight` 和 `highlight_color`。
-- `copy` 任务支持通配（例如 `**/*.pdf`），`preserve_tree` 保留目录结构，`overwrite` 控制是否覆盖。
-
-**旧格式**：仍然支持，用于向后兼容
-
-```shell
-uv run xltpl -- tpl.xlsx data.toml result.xlsx --dual-output --highlight-color FFFF9999
-```
-
-**TOML 文件格式**
-
-在 `[variables]` 部分定义模板变量：
-
-```toml
-[variables]
-name = "张三"
-issue_date = "2025-12-29"
-
-# 对于列表，使用 [[variables.list_name]]
-[[variables.items]]
-name = "商品A"
-price = 1000
-
-[[variables.items]]
-name = "商品B"
-price = 2000
-```
-
-旧格式 `[[payloads]]` 仍然支持，以保持向后兼容性。
+- 模板文件和输出文件从命令行指定。
+- YAML 文件中仅包含 `vars` 部分。
+- 相对路径以执行目录为起点解析。
 
 ## 使用
 
